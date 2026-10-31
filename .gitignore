@@ -1,0 +1,4 @@
+
+# Copilot Orchestrator temporary files
+.orchestrator/
+.worktrees/
