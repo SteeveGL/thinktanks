@@ -11,13 +11,19 @@ authorize implementation of Code Factory.
 ## Decision lifecycle and review baseline
 
 - **Status:** Every `CF-D` and `CF-P` entry is **OPEN / NOT RESOLVED / NOT
-  IMPLEMENTED**. `D` identifies a workflow concept explicitly supplied by the
-  user; `P` identifies an unapproved design proposal. Neither prefix means
-  accepted.
+  IMPLEMENTED** unless explicitly closed as DESIGN DECISION RESOLVED or IMPLEMENTED.
+  `D` identifies a workflow concept explicitly supplied by the user; `P` identifies
+  an unapproved design proposal. Neither prefix means accepted. All four `CF-D`
+  entries (CF-D01, CF-D02, CF-D03, CF-D04) are now closed as DESIGN DECISION RESOLVED
+  with NOT IMPLEMENTED status. A parent design decision may be closed as
+  DESIGN DECISION RESOLVED when its boundary, semantics, and governing dependencies
+  are established, even if dependent proposal entries (e.g., CF-P02, CF-P15) remain
+  open and unresolved. Closure status is specific to each entry; it does not
+  automatically resolve or implement dependent entries.
 - **Authority:** The user is the documented authority for the provenance of the
-  four `CF-D` concepts and for the instruction that all entries remain open.
-  Final decision and approval authority, approvers, and approval evidence are
-  **TBD** for every entry.
+  four `CF-D` concepts and for the instruction that entries remain open unless
+  explicitly approved for closure. Final decision and approval authority, approvers,
+  and approval evidence are **TBD** for every entry.
 - **Confidence:** 🟢 on a `CF-D` entry means only that the concept is explicit
   in the supplied brief. It is not validation or approval. 🟡 on a `CF-P` entry
   means the proposal is untested.
@@ -39,77 +45,212 @@ authorize implementation of Code Factory.
   provider-neutral event adapter and PR callbacks target/unknown. This evidence
   informs defaults and risks; it does not resolve a `CF-D` or `CF-P` entry.
 
-## Open supplied-concept decisions
+## Supplied-concept decisions (all four CF-D DESIGN DECISION RESOLVED)
 
 ### CF-D01: Intake and decomposition
 
-**Status: OPEN / NOT RESOLVED / NOT IMPLEMENTED.** Confidence: 🟢 Explicit in
+**Status: DESIGN DECISION RESOLVED, NOT IMPLEMENTED.** Confidence: 🟢 Explicit in
 the user-supplied concept.
 
 - **Supplied concept:** A `READY` task enters Code Factory; the workflow
   orchestrator decomposes it by domain, and specialized agents plan the work.
+- **Session decision (GitHub READY authority):** GitHub READY status is the
+  authoritative intake truth. A human project owner sets READY; Code Factory
+  does not reinterpret, challenge, or reassess the readiness decision or the
+  identity and authority of the actor who set it. Code Factory accepts the
+  `READY` state and timestamp as supplied by the GitHub issue provider without
+  revalidation of actor authority.
+- **Session rules (issue elements, intake immutability, and READY removal):**
+  All issue elements (title, body, labels, status, project metadata, and
+  attachments) may trigger intent/change handling and require reconciliation
+  with the intake snapshot. The immutable intake snapshot remains retained as
+  evidence; current changes are revisioned and assessed, not silently
+  substituted. Removing `READY` explicitly aborts/cancels the workflow at any
+  pre-publication stage, including after Quality accepts but before publication;
+  active agents are stopped/quiesced safely at a known point. Completed work
+  is preserved as internal evidence only. If nothing has been published, no PR
+  is created or expected; cancellation is reported. Separate behavior for a PR
+  that already exists is defined in CF-D04. Do not merge/close/resolve threads.
+- **Session decision (best-effort intake and execution):** Code Factory and
+  domain-specialist agents apply best-effort reasoning over repeated clarification
+  back-and-forth when beginning work. Agents make reasonable low-risk assumptions
+  when task intent is clear but operational details are unspecified or ambiguous.
+  Agents record all assumptions in plan artifacts (ADR, PR description, or agent
+  notes), proceed with execution, and allow human review to correct them. Code
+  Factory asks clarifying questions on the original intake only when no meaningful
+  work can begin or an ambiguity would make proceeding unbounded or unsafe. The
+  `READY` condition remains active until explicitly removed; material issue updates
+  received after intake are routed through Judge for incorporation or pause/replan
+  decisions, not held for prior specification freeze.
 - **Open boundary and alternatives:** Intake may use one coordinated plan or
   independently accepted domain plans with an explicit consistency check. The
-  concept does not choose `READY` criteria, domain taxonomy, decomposition
-  ownership, scheduling, or acceptance granularity.
+  concept does not choose domain taxonomy, decomposition ownership, scheduling,
+  or acceptance granularity (those remain open). Whether and when a human may
+  revoke `READY` and its effect on accepted or published work remain open.
+- **Option B (approved for recording):** One `READY` issue may be decomposed into
+  independently owned domain plans. Each domain plan retains its exact revision and
+  owner. An orchestrator performs an explicit integration/consistency check. The
+  resulting immutable combined plan-set revision contains exact member plan
+  revisions, shared contracts/dependencies, and ownership. Preflight evaluates the
+  plan set as one aggregate proposal and returns one aggregate `ACCEPT`, `REVISE`,
+  or `BLOCK` verdict. No execution starts from a subset while integration remains
+  unresolved. If an aggregate verdict requires partial-domain revision, returned
+  findings identify affected domains but execution remains blocked for the entire
+  plan set. Domain taxonomy and ownership are resolved per CF-P14 Option 1 (fixed
+  global V1 taxonomy with stable ownership; project-specific mapping to be
+  recorded as assumptions). Scheduling and conflict authority details remain open. Existing session rules apply.
 - **Dependencies:** CF-P01, CF-P13, CF-P14, and CF-P15 define intake, ownership,
   domain ownership, and gate detail. Final consistency also depends on CF-P12
-  for the target destination.
+  for the target destination and CF-P04 for feedback routing.
+- **Closure decision:** Code Factory captures exact issue revision; all issue elements
+  (title, body, labels, status, metadata, attachments) are immutable intake snapshots
+  and versioned for change assessment. Users sets READY as authoritative signal without
+  reinterpretation; Code Factory accepts timestamp and actor as supplied. Best-effort
+  reasoning and low-risk assumptions are recorded in plan artifacts (ADR, PR description,
+  agent notes) for human validation; code execution follows human review correction of
+  assumptions, not prior specification freeze. Changes to source issues and task inputs
+  are routed through Judge for incorporation or pause/replan decisions. READY removal
+  aborts all unpublished workflow at a known safe point; cancellation is reported with
+  no PR delivery. Option B independent fixed-domain plans are aggregated by orchestrator,
+  with explicit integration consistency check. No partial-domain execution begins until
+  entire aggregate plan-set is accepted by Preflight. Dependent CF-P01, CF-P04, CF-P13,
+  CF-P14, CF-P15 operational details (delegation, scheduling, ownership, routing) remain
+  open and unimplemented.
 - **Validation next:** Walk a cross-domain `READY` task through missing or
   revoked eligibility, changed source snapshots, dependency conflicts, and
-  coordinated versus independent planning.
+  coordinated versus independent planning. Confirm that Code Factory correctly
+  recognizes human-set READY and does not block or challenge it.
 
 ### CF-D02: Preflight before execution
 
-**Status: OPEN / NOT RESOLVED / NOT IMPLEMENTED.** Confidence: 🟢 Explicit in
+**Status: DESIGN DECISION RESOLVED.** Confidence: 🟢 Explicit in
 the user-supplied concept.
 
 - **Supplied concept:** The Preflight gate reviews planned work before agents
   execute it; only matching accepted work may enter execution.
-- **Open boundary and alternatives:** Preflight could accept a coordinated plan
-  or separately bounded work items with a later integration check. The concept
-  does not choose evaluator independence, acceptance criteria, failure
-  semantics, exception authority, or whether re-evaluation applies per policy.
+- **Session decision (Immutable aggregate plan-set and unified acceptance):**
+  One `READY` issue may be decomposed into independently owned domain plans,
+  which are combined into one immutable aggregate plan-set revision containing
+  exact member plan revisions, shared contracts, and ownership identifiers.
+  Preflight evaluates the aggregate plan-set as a single proposal and returns
+  one aggregate verdict: `ACCEPT`, `REVISE`, or `BLOCK`. No execution may
+  start from any domain subset while integration remains unresolved. If an
+  aggregate verdict requires revision in any member domain, the entire plan-set
+  is blocked and re-evaluated; partial acceptance of a subset is not permitted.
+  Any revision to a plan member within the aggregate triggers re-evaluation of
+  the entire plan-set. Evaluator identity, check criteria, evidence collection,
+  verdict invalidation triggers, and re-evaluation policy are governed by
+  CF-P02, CF-P15, CF-P17, and CF-P18.
+- **Open boundary and alternatives:** The concept does not choose the precise
+  acceptance criteria threshold, failure semantics, exception authority, policy
+  change authority, or specific evaluator selection rules (those remain open).
 - **Dependencies:** CF-P02, CF-P11, CF-P14, CF-P15, CF-P17, and CF-P18
   determine gate flow, budgets, ownership, contracts, sandbox boundaries,
-  and evidence retention.
+  evidence retention, and evaluator governance.
 - **Validation next:** Exercise accepted, revised, blocked, stale, missing, and
-  failed plan evaluations, plus a post-acceptance change to a source or target.
+  failed plan evaluations for aggregate plan-sets; validate that any member
+  revision triggers re-evaluation; and verify that partial execution is blocked
+  until the entire aggregate is accepted.
 
 ### CF-D03: Quality before publication
 
-**Status: OPEN / NOT RESOLVED / NOT IMPLEMENTED.** Confidence: 🟢 Explicit in
+**Status: DESIGN DECISION RESOLVED.** Confidence: 🟢 Explicit in
 the user-supplied concept.
 
 - **Supplied concept:** A Quality gate validates executed work before Code
   Factory publishes a PR in a project-management system.
+- **Session decision (Quality gate, exact patch publication, and automatic authorization):**
+  Code Factory automatically publishes a PR after Quality accepts the exact patch
+  and provides authoritative acceptance evidence. Quality acceptance of a specific
+  patch revision is the authorization for Code Factory to publish that exact
+  patch; no separate human approval is required at the publication step. Code
+  Factory obtains and verifies Quality's evidence and patch binding before
+  publishing and publishes only the validated patch. Code Factory obtains Quality's
+  evidence for the patch, verifies the binding between the patch and Quality's
+  acceptance verdict, and publishes only the validated patch within the authorized
+  scope. Code Factory does not merge, close, or resolve review threads; those
+  authorities remain with humans.
 - **Open boundary and alternatives:** Quality may evaluate work items before
-  integration, the integrated patch only, or both. The concept does not choose
-  evidence, evaluator, risk classes, provider, publication authority, or merge
-  policy; it does not authorize human approval.
+  integration, the integrated patch only, or both (open). The concept does not
+  choose evidence criteria, evaluator independence, risk classes, or Quality
+  implementation details (those remain open). Merge, closure, and review-thread
+  resolution authority remain human decisions.
+- **Granular governance:** Evidence criteria, check completeness, evaluator
+  identity, verdict mapping, evidence retention, evidence invalidation triggers,
+  publication identity, and patch-binding verification are governed by CF-P15,
+  CF-P17, CF-P18, and other provider/security policies.
 - **Dependencies:** CF-P02, CF-P04, CF-P12, CF-P15, CF-P17, and CF-P18 cover
-  gate flow, feedback, repository policy, gate contracts, security, and
-  evidence.
-- **Validation next:** Validate work-item and integration evidence, exact input
-  and patch revision binding, incomplete checks, publication failure, and a
-  patch changed after validation.
+  gate flow, feedback routing, repository policy, gate contracts, security,
+  and evidence retention. CF-D04 covers the return path for feedback adjustments.
+- **Validation next:** Validate work-item and integration evidence, exact patch
+  revision binding between Quality's input and published output, incomplete or
+  failed checks, publication failure recovery, Quality acceptance idempotency,
+  and scenarios where a patch is changed after Quality validation.
 
 ### CF-D04: Human feedback returns for adjustment
 
-**Status: OPEN / NOT RESOLVED / NOT IMPLEMENTED.** Confidence: 🟢 Explicit in
+**Status: DESIGN DECISION RESOLVED, NOT IMPLEMENTED.** Confidence: 🟢 Explicit in
 the user-supplied concept.
 
 - **Supplied concept:** Human PR comments return to Code Factory for
   adjustment.
+- **Session decision (Human merge authority and feedback handling):** Only a
+  human may merge a PR. Code Factory may not merge, close, or resolve review
+  threads, regardless of Quality acceptance or workflow completion. All formal
+  reviews, PR comments, challenges, and conversation from humans return to Code
+  Factory as input to adjustment decisions. Code Factory never acquires merge
+  authority by any workflow signal or completion event.
+- **Session decision (In-scope versus out-of-scope feedback):** Clear,
+  in-scope requests for adjustment update the same open PR and trigger a re-run
+  of Quality validation. Question or conversation comments receive a response
+  without code change and do not advance the PR. Out-of-scope requests are
+  reported to the human with an explanation; Code Factory V1 does not
+  automatically create a separate issue (auto task/issue creation is reserved
+  for future design and explicitly not implemented in V1).
+- **Session decision (In-scope changes during active rework):** When a clear
+  in-scope change request arrives during active rework, the Judge automatically
+  decides whether to incorporate it into the current rework or pause/re-plan the
+  active revision, based on exact revision/context and evidence. The Conversational
+  Service remains responsible for classifying the comment and producing the
+  structured request. Any explicit user-override precedence semantics are TBD;
+  no concrete override example is adopted. Keep one issue/one scope, same-PR
+  updates, human-only merge, and Quality rerun boundaries.
+- **Session decision (READY removal after PR exists—abort with no return):** If
+  the `READY` status is removed after a PR has already been created, Code Factory
+  stops all work, rework, and conversational responses immediately. No active
+  comment transaction continues after abort detection. Code Factory does not
+  delete, close, merge, or resolve the existing GitHub PR; the PR remains for
+  human action only. This abort condition supersedes in-scope feedback handling
+  and pending rework.
 - **Open boundary and alternatives:** Feedback may be human-triaged, routed by
   policy, answered without code, handled as in-scope rework, or escalated as a
-  new scope request. A comment does not itself grant edit, publication, merge,
-  thread-resolution, or scope authority.
+  new scope request (open). A comment does not itself grant edit, publication,
+  merge, thread-resolution, or scope authority by virtue of being a comment.
+- **Explicit TBD (V1 open authorization boundary):** Participant authority to
+  trigger automatic rework is not defined. Which roles, persons, or systems may
+  submit in-scope feedback and cause Code Factory to begin rework remains
+  unspecified. This boundary must be decided before enabling automatic rework
+  from external or untrusted commenters. All comments/reviews/chat are processed
+  for classification and response; authority to cause code changes is a separate
+  decision. Do not infer authority from CF-D04 session decisions or dependencies.
+- **Session decision (Chronological ordering for conflicting feedback—option 2):** When two actionable/accepted feedback requests conflict, process them in chronological order: apply and rework the first request and perform Quality validation, then evaluate and apply the later request against the resulting revision. A later comment does not silently supersede earlier actionable input. Revisions may cause the earlier/later interaction to be explained and re-evaluated as ordinary feedback. Participant authority remains TBD (see authorization boundary above); processing order applies only to feedback already determined actionable. Keep all prior READY abort, same-PR, and no auto-issue rules unchanged.
 - **Dependencies:** CF-P04, CF-P12, CF-P14, CF-P15, and CF-P20 determine
   routing, PR policy, ownership, gates, and portal/evidence access.
+- **Closure decision:** Human feedback and reviews return for classification as clear,
+  in-scope, same-PR adjustments that re-run Quality validation, or answer-only
+  conversational responses without code change. Out-of-scope requests are reported
+  to humans with explanation; V1 does not auto-create issues. Chronological ordering
+  applies to conflicting feedback: first request is reworked and validated, then
+  later request is evaluated against resulting revision. READY removal after PR
+  exists aborts all Code Factory work and responses; PR remains for human action only.
+  Quality reruns all checks after in-scope changes. Code Factory does not merge,
+  close, resolve threads, or change PR publication authority. Participant and rework
+  authority, override precedence, and routing details remain open and TBD. Dependent
+  CF-P04, CF-P12, CF-P14, CF-P15, CF-P20 operational governance remains unimplemented.
 - **Validation next:** Exercise stale, competing, answer-only, malicious,
   scope-changing, and post-closure comments, including concurrent publication
-  and review revisions.
+  and review revisions. Validate that out-of-scope escalation does not auto-create
+  an issue and that only humans may resolve review threads.
 
 ## Proposed decisions
 
@@ -122,6 +263,13 @@ for validation, not a selected implementation.
 
 - **Context:** A `READY` task enters the Factory and is decomposed by domain
   before specialist planning and execution.
+- **Planning note (best-effort assumptions in domain plans):** Domain specialists
+  record reasonable assumptions about task scope, acceptance criteria, and
+  operational constraints in their plans when the intake intent is clear but
+  details are unspecified (see CF-D01 session decision on best-effort intake and
+  execution). Plans explicitly flag assumptions that require human validation
+  before execution proceeds. Plans are attached to PRs and reviewed alongside
+  code; human review corrects misunderstood assumptions before merge.
 - **Constraint:** `READY` intake, Preflight acceptance, and execution remain
   separate. Ownership and dependency decisions must not grant workflow or gate
   authority.
@@ -132,6 +280,18 @@ for validation, not a selected implementation.
 - **Alternatives:** Accept independent domain plans only when an integration
   check confirms consistency; or require all planning under one accountable
   owner for repositories with limited domain boundaries.
+- **Option B (approved for recording):** One `READY` issue may be decomposed into
+  independently owned domain plans. Each domain plan retains its exact revision and
+  owner. An orchestrator performs an explicit integration/consistency check. The
+  resulting immutable combined plan-set revision contains exact member plan
+  revisions, shared contracts/dependencies, and ownership. Preflight evaluates the
+  plan set as one aggregate proposal and returns one aggregate `ACCEPT`, `REVISE`,
+  or `BLOCK` verdict. No execution starts from a subset while integration remains
+  unresolved. If an aggregate verdict requires partial-domain revision, returned
+  findings identify affected domains but execution remains blocked for the entire
+  plan set. Domain taxonomy and ownership are resolved per CF-P14 Option 1 (fixed
+  global V1 taxonomy with stable ownership; project-specific mapping to be
+  recorded as assumptions). Scheduling and conflict authority details remain open. Existing session rules apply.
 - **Risks:** A loose `READY` definition can admit stale or unauthorized work;
   missing ownership or dependency visibility can cause duplicate work,
   blocked handoffs, or integration conflicts.
@@ -141,6 +301,15 @@ for validation, not a selected implementation.
 - **Validation next:** Test authorized and revoked `READY` transitions, missing
   plan inputs, cross-domain dependencies, ownership conflicts, and changed
   source snapshots. Decide the eligible setter roles and minimum intake fields.
+- **Conflict resolution rules (CF-P01):**
+  - For ordinary technical cross-domain conflict: the named shared-contract owner decides resolution; affected consumers provide requirements/constraints; the orchestrator records evidence, rationale, alternatives, risks, and integrates/revisions the exact aggregate plan set.
+  - Human parent/portal escalation applies only when ownership is disputed/unknown, the owner is unavailable without a valid backup, or the conflict crosses product/policy/scope/security authority boundaries.
+  - Judge/Preflight evaluates the resulting coherent plan set only and never decides product intent. No unresolved conflict is submitted.
+  - During planning and integration, the orchestrator detects cross-domain conflicts, identifies the shared-contract owner, and routes the decision. The orchestrator records the conflicting alternatives, selected resolution, rationale, assumptions, risks, affected shared contracts and owners, and resulting aggregate plan revision; it is visible for PR review.
+  - The exact plan-set revision with conflict record resolves the planning artifact; it is not an unresolved or conflicted proposal presented to Preflight.
+  - Only coherent resolved plan-set revisions are submitted to Preflight. Preflight must not `ACCEPT` an unresolved conflict.
+  - If no coherent best-effort proposal can be made, work becomes blocked or needs input and no execution begins.
+  - Later PR comment or issue edit may cause structured rework or new revision, not retroactively alter prior plan or gate verdict.
 
 ### CF-P02: Revision-bound gates and failure handling
 
@@ -196,28 +365,46 @@ for validation, not a selected implementation.
 
 **Status: OPEN / NOT RESOLVED / NOT IMPLEMENTED.** Confidence: 🟡 Untested.
 
-- **Context:** Human PR comments return to Code Factory and may request a
-  code adjustment, clarification, or new scope.
+- **Context:** Human comments on issues and pull requests return to Code Factory
+  and may request a code adjustment, clarification, or new scope.
+- **Session decision (Feedback routing and conversation handling):** Raw issue
+  and PR comments and conversation initially flow to the Conversational Service
+  that uses the Model Gateway to interpret intent. Only structured, clear,
+  in-scope rework requests advance to the control plane and workflow
+  orchestrator for execution. Conversation and question-only comments receive a
+  response without code change. Conversation state is not authoritative
+  workflow state; the control plane maintains workflow authority.
 - **Constraint:** A comment does not confer scope, publication, merge, or
   thread-resolution authority. Every revised patch must be validated before
-  publication.
-- **Recommended default:** Triage each comment against its reviewed revision and
-  authority. Reuse accepted scope only for covered adjustments; route scope
-  changes to authorized replanning. Publish only a matching Quality-validated
-  patch and link the resulting revision to the disposition.
+  publication. Code Factory's reply to conversation or questions does not
+  commit to rework or merge.
+- **Recommended default:** The Conversational Service triages each comment
+  against its reviewed revision and authority. Reuse accepted scope only for
+  covered adjustments; route scope changes to authorized replanning. Publish
+  only a matching Quality-validated patch and link the resulting revision to
+  the disposition. For answer-only or conversation comments, provide a response
+  that clarifies the concern without advancing the patch. When a request cannot
+  be applied, Code Factory may respond without a patch change; this behavior is
+  allowed in V1. Exact response fields (reason, issue/patch reference, next
+  action guidance) and separate technical-blocker recording are TBD and reserved
+  for later refinement.
 - **Alternatives:** Update the same open PR for bounded rework, or create a
   follow-up PR for material scope or after closure. A human triage step can
   precede automated routing where intent is ambiguous.
 - **Risks:** Stale or competing comments can trigger conflicting edits; broad
   interpretation of feedback can expand scope; uncertain publication can
-  duplicate or overwrite a revision.
+  duplicate or overwrite a revision; confusing conversation state with workflow
+  authority can lead to incorrect merge or closure decisions.
 - **Dependencies:** CF-D04 supplies the feedback boundary; CF-P12, CF-P14,
-  CF-P15, and CF-P20 define PR policy, review disposition ownership, gates,
-  and portal access. This entry deliberately does not select a repository
-  provider or merge policy.
+  CF-P15, CF-P16, and CF-P20 define PR policy, review disposition ownership,
+  gates, Model Gateway routing, and portal access. This entry deliberately does
+  not select a repository provider or merge policy.
 - **Validation next:** Exercise stale, competing, answer-only, and
-  scope-changing comments, concurrent publication, PR closure, and review
-  thread resolution. Decide the provider boundary and human authorities.
+  scope-changing comments on both issues and PRs, concurrent publication, PR
+  closure, and review thread resolution. Validate that conversation replies do
+  not trigger code changes, that Model Gateway interpretation is logged
+  separately from workflow state, and that only in-scope rework updates the PR.
+  Decide the provider boundary and human authorities.
 
 ### CF-P05: Modular contracts and replaceability
 
@@ -226,6 +413,7 @@ for validation, not a selected implementation.
 - **Context:** The proposed architecture uses
   [modular contracts](./Summary.md#proposed-modular-architecture-schema) to
   isolate intake, agents, models, and provider-specific behavior.
+- **Session decision (Database separation for V1):** Each state-owning microservice owns its own database and credentials. No cross-service table or schema reads, shared write ownership, or distributed joins are permitted. Inter-service state exchange occurs only via versioned APIs, events, or derived read-model projections. Temporary denormalized read models are allowed if owned by and scoped to the consuming service. Object and evidence blob storage may use shared infrastructure, but access control and object-key scope remain within service boundaries. This applies to all V1 microservices; claim the full set of 12 service names only when all complete their data-ownership implementation.
 - **Constraint:** Replaceability must preserve identity, revision, authority,
   failure, idempotency, and evidence semantics; normalized data alone is not a
   sufficient contract.
@@ -278,6 +466,7 @@ for validation, not a selected implementation.
 - **Context:** Core module APIs and the
   [provider adapter registry](./Summary.md#provider-adapter-registry) define
   how callers, sources, and adapters connect.
+- **Session decision (Database credentials and state ownership per module):** Credentials, keys, and configuration for a module's database and state storage are not shared across service boundaries. Each service accesses only its own state store using its own credentials. Configuration access is bounded by module; a module cannot directly read another module's configuration, state, or credentials. This enforces the contract isolation required for replaceability and trust boundaries.
 - **Constraint:** A public logical API need not be a network endpoint, but every
   caller and deployment boundary still requires authentication,
   authorization, schema compatibility, and bounded configuration access.
@@ -305,9 +494,17 @@ for validation, not a selected implementation.
   LangGraph + Temporal, LangGraph + Dapr Workflow, then LangGraph + Jobs and
   checkpoints; Azure Durable Functions is not a Kubernetes-first
   recommendation.
+- **Session decision (External inference and Model Gateway):** Local and cloud
+  inference services are external to Code Factory. Code Factory does not host
+  or run LLM runtimes. Model selection and routing are handled through the Model
+  Gateway, which Code Factory consumes as a configured service. Code Factory
+  provides inference requests to the Model Gateway and receives results; it does
+  not interpret or validate the model provider's internal choices, training, or
+  capabilities beyond the structured output contract.
 - **Constraint:** LangGraph remains the agent and graph runtime. Temporal, if
   selected, is an optional control plane and cannot execute graph nodes,
-  route agents, or issue Factory decisions.
+  route agents, or issue Factory decisions. The control plane orchestrates
+  workflow state; Agent logic remains in LangGraph.
 - **Recommended default:** Keep graph-level runtime in Agents, evaluate Temporal
   first for demonstrated needs such as durable scheduling, timers, process
   recovery, or human waits, and dispatch only bounded LangGraph activities
@@ -317,13 +514,15 @@ for validation, not a selected implementation.
   coordination in Agents.
 - **Risks:** Adopting a control plane without a demonstrated need adds
   operational complexity; omitting one can leave waits, budgets, or uncertain
-  operations unrecoverable after process loss.
-- **Dependencies:** CF-P05, CF-P11, and CF-P19 define replaceability, finite
-  retries, and deployment boundaries; CF-P21 supplies recovery signals and
-  objectives.
+  operations unrecoverable after process loss. Hosting inference in-cluster
+  can expose confidential models or expand attack surface.
+- **Dependencies:** CF-P05, CF-P11, CF-P16, and CF-P19 define replaceability,
+  finite retries, Model Gateway contracts, and deployment boundaries; CF-P21
+  supplies recovery signals and objectives.
 - **Validation next:** Define required recovery and wait scenarios, run
-  interruption and restore walkthroughs, and compare operating costs. Decide
-  which guarantees justify Temporal.
+  interruption and restore walkthroughs, compare operating costs, and confirm
+  that Model Gateway boundaries are enforced. Decide which guarantees justify
+  Temporal and that inference stays external.
 
 ### CF-P09: Human role boundaries
 
@@ -402,6 +601,31 @@ for validation, not a selected implementation.
   worker loss, exhausted attempts, rework, and blocked resume. Decide retryable
   errors, limits, backoff, escalation, and required resume evidence.
 
+#### Autonomous operational policy evolution (CF-P11-autonomous-policy)
+
+**Status: ACCEPTED / ACTIVE.** Confidence: 🟢 Policy-governed.
+
+- **Authority:** Code Factory may autonomously evolve bounded operational
+  policies governing retry/fallback ordering, failure handling classifications,
+  and retry budget thresholds based on verified operational outcomes. No
+  per-change human approval required; immutable audit and change logs provide
+  retrospective human audit trail.
+- **Scope and boundaries:** This authority applies only to retry, rework, and
+  durable budget policies. It does NOT extend to permissions, data access,
+  human authority gates, merge or publication authority, verdict-acceptance
+  criteria, `READY` authority, or audit retention requirements. Those remain
+  protected boundaries under separate governance.
+- **Activation and evidence:** Eligible policy changes activate immediately upon
+  recording. Each change record must include: prior policy/threshold, new
+  policy/threshold, evidence references and verification method, threshold or
+  formula applied, reason for change, affected scope (task classes, attempt
+  limits, backoff formula), effective timestamp, observed outcome, version
+  identifier or rollback procedure, and actor/process (control plane subsystem).
+- **Record ownership:** The control plane owns the change evidence and record.
+  Factory operators and auditors may query the immutable change log to review
+  historical policy evolution and verify alignment with observed operational
+  behavior.
+
 The [pre-implementation decision index](./Summary.md#missing-decisions-before-implementation)
 groups the proposals below. Defaults are starting points for discussion.
 Acceptance criteria are proposed expected outcomes, not observed results.
@@ -414,6 +638,13 @@ Acceptance criteria are proposed expected outcomes, not observed results.
   CF-P04 governs review-feedback routing. Neither selects the target
   repository, PR provider, publishing identity, concurrency behavior, or
   merge and closure policy.
+- **Session decision (READY workflow outcome and merge authority):** The
+  `READY` condition requests a PR as the expected outcome of Code Factory's
+  workflow. Code Factory publishes the PR after Quality acceptance and does not
+  merge. Only a human project owner or authorized reviewer may merge the PR.
+  Code Factory never acquires merge authority and never closes or resolves
+  review threads. Humans retain full authority over merge decisions, review
+  history, branch state, and closure semantics.
 - **Risks:** Treating the issue provider as the repository provider, using
   broad publication credentials, overwriting a concurrent PR head, or
   conflating publication with approval, merge, or closure can corrupt
@@ -444,7 +675,8 @@ Acceptance criteria are proposed expected outcomes, not observed results.
   follow-up criteria, closure behavior, retention of review history, and
   human/thread-resolution authorities. Test create and update timeouts,
   duplicate delivery, concurrent heads, closure during rework, and a
-  separately bound issue provider.
+  separately bound issue provider. Validate that Code Factory does not merge
+  and that humans retain merge authority even after Quality acceptance.
 
 ### CF-P13: READY authority and criteria
 
@@ -452,6 +684,21 @@ Acceptance criteria are proposed expected outcomes, not observed results.
 
 - **Context:** [`READY`](./Summary.md#lifecycle) is the upstream condition for
   intake, not Preflight acceptance or permission to execute.
+- **Session note (issue elements and READY removal handling):** All issue elements
+  (title, body, labels, status, project metadata, attachments) may trigger
+  intent/change handling. The immutable intake snapshot is retained as evidence.
+  When `READY` is removed, work stops immediately and agents are quiesced safely.
+  Partial completed work is published as a draft PR with clear notation that
+  `READY` was removed. This coordination is defined in CF-D01's session rules.
+- **Session note (best-effort eligibility and intake activation):** The `READY`
+  status activates the intake process and grants Code Factory authority to begin
+  decomposition and planning. Removal of `READY` explicitly cancels work. Code
+  Factory does not hold intake pending prior specification or complete
+  clarification of all details; the best-effort principle (CF-D01) allows agents
+  to reason about likely intent and record assumptions when the core outcome is
+  clear but operational details remain to be specified or validated in human
+  review. Material post-intake changes to the issue are routed through Judge for
+  incorporation or pause decisions, not held at the intake boundary.
 - **Risks:** A status value without actor and revision evidence can
   start unauthorized work or make a stale request look current.
 - **Constraint:** Define who can set and revoke eligibility, what
@@ -483,7 +730,7 @@ Acceptance criteria are proposed expected outcomes, not observed results.
 
 ### CF-P14: Task and domain ownership
 
-**Status: OPEN / NOT RESOLVED / NOT IMPLEMENTED.** Confidence: 🟡 Untested.
+**Status: PARTIAL / TAXONOMY RESOLVED / DOMAIN TAXONOMY ASSIGNMENT AND ESCALATION OPEN.** Confidence: 🟡 Session decision recorded.
 
 - **Context:** [Domain specialists](./Summary.md#component-boundaries) can plan
   and execute distinct work items, but dependencies, shared contracts, and
@@ -508,11 +755,17 @@ Acceptance criteria are proposed expected outcomes, not observed results.
 - **Dependencies:** CF-P01, CF-P04, CF-P09, CF-P13, and CF-P15 define
   decomposition, review routing, role permissions, READY authority, and gate
   acceptance. Ownership does not replace any of those authorities.
-- **Validation next:** Decide the domain taxonomy, assignment and backup
-  rules, delegation limits, and escalation authority. Validate that missing
-  owners or mandatory dependencies prevent acceptance, a disputed shared
-  contract blocks affected consumers without redirecting unrelated work, and
-  every review disposition records actor, rationale, and outcome.
+- **Option 1 (selected for V1):** V1 uses fixed global Code Factory service/domain names and stable ownership taxonomy. The orchestrator assigns one accountable owner per affected fixed service/domain. Each assigned owner produces and owns their domain plan section. Every shared contract and cross-domain dependency must name an explicit owner (may be a producing domain owner, but must be named). The orchestrator owns aggregate integration and consistency checks, not technical domain authority. No single primary domain or human owner is required for routine issue integration. Domain ownership confers responsibility for domain planning input and shared-contract review disposition, but does not confer deployment authority, security gate authority, publication rights, or merge authority. Project-specific file/code concerns are mapped into best-fit fixed domains and recorded as assumptions and relationships, preserving CF-P01 Option B independent domain plans and integration consistency checks. Per-project domain registries, custom taxonomies, and runtime remapping are deferred to future work (not V1 compatibility requirements). Domain assignment, backup/escalation rules, delegation limits, and conflict authority details remain open.
+- **Validation next:** Decide domain assignment, backup rules, delegation limits, and escalation authority for V1. Validate that missing owners or mandatory dependencies prevent acceptance, a disputed shared contract blocks affected consumers without redirecting unrelated work, and every review disposition records actor, rationale, and outcome.
+- **Conflict resolution rules (CF-P14):**
+  - For ordinary technical cross-domain conflict: the named shared-contract owner decides resolution; affected consumers provide requirements/constraints; the orchestrator records evidence, rationale, alternatives, risks, and integrates/revisions the exact aggregate plan set.
+  - Human parent/portal escalation applies only when ownership is disputed/unknown, the owner is unavailable without a valid backup, or the conflict crosses product/policy/scope/security authority boundaries.
+  - Judge/Preflight evaluates the resulting coherent plan set only and never decides product intent. No unresolved conflict is submitted.
+  - During planning and integration, the orchestrator detects cross-domain conflicts, identifies the shared-contract owner, and routes the decision. The orchestrator records the conflicting alternatives, selected resolution, rationale, assumptions, risks, affected shared contracts and owners, and resulting aggregate plan revision; it is visible for PR review.
+  - The exact plan-set revision with conflict record resolves the planning artifact; it is not an unresolved or conflicted proposal presented to Preflight.
+  - Only coherent resolved plan-set revisions are submitted to Preflight. Preflight must not `ACCEPT` an unresolved conflict.
+  - If no coherent best-effort proposal can be made, work becomes blocked or needs input and no execution begins.
+  - Later PR comment or issue edit may cause structured rework or new revision, not retroactively alter prior plan or gate verdict.
 
 ### CF-P15: Gate contracts
 
@@ -543,6 +796,14 @@ Acceptance criteria are proposed expected outcomes, not observed results.
   Quality simplifies evaluation but detects dependency faults later. Use human
   review or model-assisted findings for qualitative criteria; the evaluator
   remains accountable for the verdict in either case.
+- **Option B (approved for recording):** When independent domain plans are accepted
+  per CF-P01 Option B, Preflight evaluates the combined plan-set (after orchestrator
+  integration/consistency check) as one aggregate proposal and returns one aggregate
+  `ACCEPT`, `REVISE`, or `BLOCK` verdict. No execution starts from any domain subset
+  while integration remains unresolved. If the aggregate verdict requires
+  partial-domain revision, returned findings identify affected domains but the
+  entire plan set remains blocked. This ensures gate integrity over the complete
+  combination of independently owned domain plans and their shared contracts.
 - **Dependencies:** CF-D02, CF-D03, CF-P02, CF-P09, CF-P14, CF-P16, and
   CF-P18 define the gate purposes, failure flow, identities, ownership,
   inference isolation, and retained evidence.
@@ -552,6 +813,7 @@ Acceptance criteria are proposed expected outcomes, not observed results.
   applicable policy require new evaluation; incomplete or errored checks
   cannot yield `PASS`; and timeouts, `REVISE`, and `BLOCK` cannot advance or
   retry automatically.
+- **Consistency note (CF-P15):** Conflict resolution (see CF-P01 and CF-P14) requires that the orchestrator record conflicting alternatives and selected resolution before submission to Preflight. Preflight must not accept unresolved conflicts. This ensures gate evaluation operates on coherent, resolved plan-set revisions that reflect explicit conflict decisions, rationale, and affected owners.
 
 ### CF-P16: Model Gateway
 
@@ -559,12 +821,24 @@ Acceptance criteria are proposed expected outcomes, not observed results.
 
 - **Context:** The [Model Gateway](./Summary.md#core-modules) translates
   inference across configured backends; Agents consume the result.
+- **Session decision (External inference and gateway boundaries):** Local and
+  cloud inference services are external to Code Factory. Code Factory does not
+  host or run LLM runtimes. Model selection and routing decisions are made
+  through the Model Gateway based on configured profiles and policies. Code
+  Factory consumes the inference API and does not interpret or validate the
+  model provider's choices, training, or capabilities beyond the structured
+  output contract. Raw PR comments and conversation pass through the Model
+  Gateway for intent interpretation only; structured workflow decisions remain
+  in the control plane and are never delegated to inference.
 - **Risks:** Silent fallback changes reproducibility, cost, and data
   exposure. A timeout can still have consumed provider capacity or budget.
+  Allowing inference to drive workflow decisions can exceed Code Factory's
+  actual authority or create audit gaps.
 - **Constraint:** Define MVP inference capabilities, backend adapter
   semantics, versioned routing and failure policies, credential and data
   handling, telemetry, and limits. Model results do not authorize actions,
-  issue gate verdicts, or publish changes.
+  issue gate verdicts, or publish changes. Inference interpretation of
+  conversation is logged separately and does not replace workflow authority.
 - **Recommended default:** Support non-streaming text inference with validated
   structured output when requested, with one approved backend/model per
   versioned routing profile. Pin the configuration in `infer(request, key)`.
@@ -585,8 +859,37 @@ Acceptance criteria are proposed expected outcomes, not observed results.
   residency, profile approval and fallback, modalities, availability goals, and
   call limits. Validate that unapproved profiles or destinations are denied,
   completed calls replay the recorded result, timeouts and malformed output are
-  not treated as success, and redacted telemetry exposes neither credentials
-  nor workflow authority.
+  not treated as success, redacted telemetry exposes neither credentials nor
+  workflow authority, and that inference interpretation does not override
+  workflow decisions.
+
+#### Autonomous operational policy evolution (CF-P16-autonomous-policy)
+
+**Status: ACCEPTED / ACTIVE.** Confidence: 🟢 Policy-governed.
+
+- **Authority:** Code Factory may autonomously evolve bounded operational
+  policies governing model routing, ranking, and fallback ordering based on
+  verified operational outcomes. No per-change human approval required;
+  immutable audit and change logs provide retrospective human audit trail.
+- **Scope and boundaries:** This authority applies only to model routing,
+  ranking, and fallback policies within already-approved backend profiles. It
+  does NOT extend to permissions, data access, human authority gates, merge or
+  publication authority, capability profiles or new model additions without
+  prior approval, approval of new backends/profiles, or audit retention
+  requirements. Those remain protected boundaries under separate governance.
+- **Activation and evidence:** Eligible policy changes activate immediately upon
+  recording. Each change record must include: prior routing policy, new routing
+  policy, evidence references and decision method (operational metrics,
+  performance thresholds, failure patterns), threshold or formula applied, reason
+  for change (latency, cost, failure rates, model performance), affected scope
+  (profile names, backend/model pairs, ranking order), effective timestamp,
+  observed outcome, version identifier or rollback procedure, and actor/process
+  (Model Gateway routing subsystem).
+- **Record ownership:** The control plane owns the change evidence and record.
+  Model Gateway executes the routing policy; the control plane retains and audits
+  the policy history. Factory operators and auditors may query the immutable
+  change log to review historical routing decisions and verify alignment with
+  cost and performance objectives.
 
 ### CF-P17: Execution sandbox and security
 
@@ -659,6 +962,37 @@ Acceptance criteria are proposed expected outcomes, not observed results.
   unauthorized reads and exports, and deletion that respects holds and records
   no sensitive payload.
 
+#### Autonomous operational policy evolution (CF-P18-autonomous-policy)
+
+**Status: ACCEPTED / ACTIVE.** Confidence: 🟢 Policy-governed.
+
+- **Authority:** Code Factory may autonomously evolve bounded operational
+  policies governing recurring failure handling and capability profiles based
+  on verified operational outcomes and audit patterns. No per-change human
+  approval required; immutable audit and change logs provide retrospective
+  human audit trail.
+- **Scope and boundaries:** This authority applies only to failure handling
+  patterns, recurring-issue classification, and operational capability
+  profiles inferred from evidence. It does NOT extend to permissions, data
+  access control, human authority gates, merge or publication authority,
+  gate-acceptance criteria, `READY` authority, audit retention periods, or
+  deletion authority. Those remain protected boundaries under separate
+  governance.
+- **Activation and evidence:** Eligible policy changes activate immediately upon
+  recording. Each change record must include: prior policy/classification, new
+  policy/classification, evidence references and analysis method (audit pattern
+  analysis, recurring failure clusters, capability assessment), threshold or
+  formula applied (frequency, severity, impact metrics), reason for change
+  (operational efficiency, error reduction, capability optimization), affected
+  scope (failure classes, recurring patterns, capability profiles affected),
+  effective timestamp, observed result, version identifier or rollback
+  procedure, and actor/process (control plane audit analysis subsystem).
+- **Record ownership:** The control plane owns the change evidence and record.
+  Factory auditors and operators may query the immutable change log to review
+  historical policy decisions, verify that audit retention and authorized
+  deletion remain intact, and confirm alignment with operational and
+  governance objectives.
+
 ### CF-P19: Kubernetes and runtime topology
 
 **Status: OPEN / NOT RESOLVED / NOT IMPLEMENTED.** Confidence: 🟡 Untested.
@@ -666,6 +1000,7 @@ Acceptance criteria are proposed expected outcomes, not observed results.
 - **Context:** The [Kubernetes stack ranking](./Summary.md#kubernetes-first-infrastructure)
   prefers evaluating Temporal first when durability needs justify it.
   LangGraph is the proposed agent runtime either way.
+- **Session decision (Database placement and state ownership in Kubernetes):** Each state-owning microservice runs in its own Kubernetes workload or pod and accesses its own dedicated database instance (or logically isolated schema with separate credentials). Database placement, failover, backup, and upgrade responsibilities are assigned per service or by shared infrastructure with strict access-control enforcement. Checkpoint storage for LangGraph runtime is managed by the owning service; shared infrastructure (e.g., object storage for evidence blobs) uses object-key scoping and access policies to maintain isolation. This design strengthens service independence and failure containment within the Kubernetes topology.
 - **Risks:** Checkpoint recovery alone does not prove that provider
   writes can safely be replayed or that budgets survive a worker interruption.
 - **Constraint:** Choose Kubernetes workload and trust boundaries,
