@@ -26,3 +26,4 @@ Every session lives in its own folder under the repo root. For the rules that go
 - [`DockerAgentNetwork`](./DockerAgentNetwork/) — single-VM, Docker Compose multi-model agent network (LiteLLM gateway + LangGraph).
 - [`LinuxDesktopEnvironment`](./LinuxDesktopEnvironment/) — exploration of Linux desktop environment choices and design considerations.
 - [`CodeFactory`](./CodeFactory/) — exploration of a repeatable, governed system for turning software requirements into reviewed, validated changes.
+- [`YouTubeMusicLiveStreaming`](./YouTubeMusicLiveStreaming/) — 2D-isometric MVP for original-music livestreaming on YouTube, with a required portal for authoritative identity/presence, aggregate anonymous crowd visualization, chat bridging, and monetization validation.
