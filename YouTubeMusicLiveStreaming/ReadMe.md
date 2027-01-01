@@ -2,6 +2,8 @@
 
 ## Session overview
 
+![UtopikLive concept icon](./assets/utopiklive-logo-clean.png)
+
 This thinktank defines a live performance of the user's original music on
 YouTube with a real-time audience scene. The original concept was a 3D stage
 with unique characters on and around a dance floor, a widening camera that kept
@@ -56,6 +58,11 @@ refund, and tax boundaries must be validated before an offer launches.
 
 The initial distribution scope is **YouTube plus the portal**. Multistreaming is
 a feasible later strategy, not an MVP requirement.
+
+## Visual identity
+
+- [Clean UtopikLive icon](./assets/utopiklive-logo-clean.png)
+- [Textured UtopikLive icon](./assets/utopiklive-logo-textured.png)
 
 **Status: preferred MVP direction established; design not implemented.**
 Renderer implementation, portal stack, identity provider, event transport,
